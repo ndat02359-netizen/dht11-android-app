@@ -37,7 +37,16 @@ jobs:
             gradle wrapper --gradle-version 8.7 --distribution-type bin
           fi
           chmod +x ./gradlew
-          ./gradlew assembleDebug
+          for i in 1 2 3; do
+            if ./gradlew assembleDebug --no-daemon; then
+              break
+            fi
+            echo "Lan thu $i gap loi, doi 15s roi thu lai..."
+            sleep 15
+            if [ "$i" -eq 3 ]; then
+              exit 1
+            fi
+          done
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
